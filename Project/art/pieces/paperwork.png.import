@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmujgck3h8s1q"
-path="res://.godot/imported/decor_tiles.png-995c067cfd41b960142e93dd72432db9.ctex"
+uid="uid://dboe6eust7fy5"
+path="res://.godot/imported/paperwork.png-d3c2638533a159d6e144df2363bd43ad.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tiles/decor_tiles.png"
-dest_files=["res://.godot/imported/decor_tiles.png-995c067cfd41b960142e93dd72432db9.ctex"]
+source_file="res://art/pieces/paperwork.png"
+dest_files=["res://.godot/imported/paperwork.png-d3c2638533a159d6e144df2363bd43ad.ctex"]
 
 [params]
 

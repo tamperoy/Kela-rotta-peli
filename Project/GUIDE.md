@@ -22,9 +22,92 @@ Save with **Ctrl+S**. Undo with **Ctrl+Z**.
 ## Play the game
 
 - **One stage**: the play button on its row in **Combat stages**, or open it and press **F6**.
-- **The whole game** (How to play pages, then every floor in order): press **F5**.
-- In the game the camera pans with the arrow keys or by dragging with the right mouse
-  button; **C** centers it on the rat.
+- **The whole game**: press **F5**. It opens on the main menu (see below).
+- In the game the camera starts on the middle of the room and, from the first turn,
+  follows the rat smoothly. It pans with the arrow keys or by dragging with the right
+  mouse button, and zooms with the wheel; **C** puts it back on the middle of the room.
+- **Throw desk** takes two picks, the desk and where it lands; picking the desk again
+  instead calls the throw off and goes back to Move.
+- Keys in the game: **R** starts the floor again (not in Hardcore), **Escape** pauses,
+  **F11** switches full screen.
+- **Touch screens**: tap a cell to aim at it, tap it again to pick it. Drag with one finger
+  to pan, pinch to zoom. The phone's back button works as Escape.
+
+## Menus, sounds and saved progress
+
+- **Main menu** (`menu/main_menu.tscn`): Continue (the story, from the first floor not
+  cleared yet), a page for each game mode, How to play, Settings, Quit. On the Story page,
+  **Select floor** opens a floor once the one before it is cleared, and each cleared floor
+  shows its fewest turns.
+- **In a floor**: the Restart and Menu buttons at the top right.
+- **Saved progress**: cleared floors, best turn counts, the mode records and the settings are kept in
+  `save.cfg` in the game's user folder (on Windows,
+  `%APPDATA%\Godot\app_userdata\Kela-rotta`). Settings > Reset progress clears the floors.
+  Floors are remembered by file name, so reordering the stage list keeps them; renaming
+  a stage file forgets that floor's progress.
+- **Sounds**: the files in `audio/`. Replace a `.wav` with your own under the same name.
+  `music.wav` loops.
+
+## Game modes
+
+Each mode is a file in `modes/`. Double-click one to change it in the Inspector: its
+title and text on the main menu, its floors, and its rules (each has a tooltip).
+
+| Mode | Rules |
+|---|---|
+| **Story** (`story.tres`) | Every floor, with the story told before and after each one and a coworker to talk to. Being caught offers **Undo last turn**: the turn that lost is taken back. |
+| **Speedrun** (`speedrun.tres`) | The floors listed in **Floors** (5), against a clock that stops only in the pause menu, which hides the board. A cleared floor goes straight on. Caught: start the floor again; the clock keeps running. The fastest run is saved. |
+| **Hardcore** (`hardcore.tres`) | Every floor in one go. No restart and no undo: being caught ends the run, and the next one starts on floor 1. The most floors cleared in a run is saved. |
+
+**Floors** lists stage file names (`lobby` for `stages/lobby.tscn`) in the order they are
+played. Left empty, the mode plays every floor of the stage list.
+
+## Story mode
+
+The story is written in plain text, one file per floor: `story/floors/<stage>.tres`, named
+like the stage (`lobby.tres` for `lobby.tscn`). Double-click it and edit in the Inspector:
+
+- **Before**: told when the floor starts. The first floor's is the opening of the story.
+- **Coworker**: what the floor's coworker says when the player talks to them.
+- **After**: told when the floor is cleared. The last floor's is the ending.
+
+Write one speech per line as `Name: what they say`. A line without a name is narration.
+A line starting with `#` is a note for the writers and is never shown. For example:
+
+```
+# The player arrives at the office.
+The Kela office. Somewhere upstairs is the job you applied for.
+You: My application is in my paws.
+Coworker: Good luck. You'll need it.
+```
+
+The texts there now are placeholders. The portrait beside each name comes from
+`story/cast.tres`: add a name there with a picture to give a new character a face.
+
+**Coworkers**: paint the **Coworker** piece on a stage to put someone there to talk to.
+It blocks the way like a desk. The player talks to it by picking it with Move from the
+next cell, which takes no turn. Coworkers are only on the board in Story mode. Put the
+coworker on or right beside the route the player takes from the start, so talking to it
+costs no detour (a coworker in a far corner is rarely reached alive).
+
+**The boss**: the last floor, `stages/boardroom.tscn`, has the **Boss** piece: a rival
+with 5 motivation that calls in an intern each time it loses one. When it gives up, every
+rival does and the floor is won. It can be painted on any stage.
+
+## Build for Windows and Android
+
+Install the Godot 4.7.1 export templates (Editor > Manage Export Templates), then
+**Project > Export**:
+
+- **Windows Desktop** makes `build/Kela-rotta.exe`, one file with everything in it.
+- **Android** makes `build/Kela-rotta.apk` for phones and tablets (64-bit ARM, Android 7
+  or later), shown in landscape. It needs the Android SDK and Java 17 or later: set their
+  folders in Editor Settings > Export > Android. Godot signs a debug build with its own
+  key. A release build needs your own key (a *keystore*), which must never go into the
+  repository: make one with Java's `keytool` and give it to Godot through
+  the environment variables `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `..._USER` and
+  `..._PASSWORD`. Keep the keystore safe: updates to an installed game must be signed
+  with the same key.
 
 ## The Combat stages dock
 
@@ -43,16 +126,24 @@ Changes are saved right away.
 2. Make sure the main view is on **2D**.
 3. **Paint the floor.** In the Scene dock, select **Background**. The **TileMap** panel opens
    at the bottom. Click a floor tile in it, then click or drag on the grid. Painted cells
-   are floor; everything else is wall.
+   are floor; everything else is wall. A new stage starts as a 9 x 7 room of office
+   carpet. The other floors (wood, break room tiles, server room panels, lobby stone,
+   manager's carpet) only change the look.
 4. **Place the pieces.** Select **Entities** and paint pieces the same way. The list on the
    left of the TileMap panel names each piece. You need exactly one **Player start**.
-5. **Set how to win.** Select the top node, **Arena**, and fill in the Inspector. Any one
-   of these is enough to win:
+5. **Name it and set how to win.** Select the top node, **Arena**, and fill in the
+   Inspector. **Title** is the floor's name in the menu and the game; left empty, the
+   file name is used ("copy_room" is "Copy room"). Any one of these is enough to win:
    - **Goal Name**: if you placed a Goal. The game says "Reach the *name*."
    - **Queue Turns**: win by surviving this many turns (-1 = off).
    - **Defeat Enemies**: win when every rival has given up.
 6. **Decorate** (optional). **Backdrop** is drawn under the floor (walls, windows),
-   **Decor** over it (rugs, plants). They don't affect the game.
+   **Decor** over it (plants, water coolers). They don't affect the game. Every stage
+   starts with an office back wall along the top of the 9 x 7 room; repaint or erase it
+   on these two layers if your room has another shape. Big things (a window, a door) are
+   several tiles: drag over the whole block in the palette, then click once to paint it.
+   Things that hang on the wall go on **Backdrop**; things that stand on the floor go on
+   **Decor**, so the wall shows behind them.
 7. **Save** (Ctrl+S). The stage is checked; problems such as a missing Player start or a
    piece with no floor under it appear in **Output**.
 8. **Play it** with the play button in the dock.
@@ -93,6 +184,8 @@ FileSystem > **Duplicate**; the copy shows up at the end of the dock.
 | Elevator (brings rivals) | A new rival steps out every 4 turns. |
 | Goal | Ending a turn on it wins, unless something locks it. |
 | Document: application / CV / tax card | Like the key card; named in the objective. |
+| Coworker (story mode only) | Someone to talk to (see Story mode). Blocks the way. |
+| Boss | A rival with 5 motivation that calls in interns. When it gives up the floor is won. |
 
 Players see a card explaining each piece the first time they meet it.
 
@@ -100,12 +193,17 @@ Players see a card explaining each piece the first time they meet it.
 
 Each kind of piece has a *skin* in `skins/` (`desk.tres`, `player.tres`, ...).
 
-1. Drag your image (PNG) from your computer into the FileSystem dock, e.g. into an `art`
-   folder.
+The pictures they use are in `art/pieces/`. They are pixel art drawn at the game's own
+pixel size, the same as the rats in `kelarotta.png` and `kelarottaviholainen.png`: a cell
+is 160 x 140 pixels, so one pixel of the picture is one pixel of the board.
+
+1. Drag your image (PNG) from your computer into the FileSystem dock, e.g. into `art/`.
 2. Double-click the skin, e.g. `skins/desk.tres`. It opens in the Inspector.
 3. Drag the image from FileSystem onto the skin's **Texture** slot.
-4. Adjust if needed: **Fit** scales it to a cell, **Scale** and **Offset** (pixels from
-   the cell's center) fine-tune it.
+4. Adjust if needed: **Fit** scales it to a cell; leave it off for a picture drawn at
+   the game's pixel size, like those in `art/pieces/`. **Scale** and **Offset** (pixels
+   from the cell's center) fine-tune it: the pictures in `art/pieces/` use **Offset** to
+   stand each piece on its cell.
 
 The game, the cards, the How to play pages and the painting palette all update by themselves.
 If the palette doesn't, use **Project > Tools > Combat: Redraw piece tiles**. Clear
@@ -113,10 +211,12 @@ If the palette doesn't, use **Project > Tools > Combat: Redraw piece tiles**. Cl
 
 ## Floor and decoration tiles
 
-To add your own floor or decor art, double-click `tiles/floor_tiles.tres` or
-`decor_tiles.tres`, and drag an image into the **TileSet** panel at the bottom. Floor tiles
-are hexes of 80 x 70 pixels; decor tiles are 32 x 32 squares. Don't edit
-`piece_tiles.tres` or `tiles/pieces/`: those are drawn from the skins.
+The floor and decor pictures are the sheets `art/floor_tiles.png` and
+`art/decor_tiles.png`. Floor tiles are hexes of 160 x 140 pixels whose patterns run on
+from one cell to the next. Decor tiles are 40 x 35 pixels, a quarter of the hex pattern,
+so decor lines up with the cells. To add your own, double-click `tiles/floor_tiles.tres`
+or `decor_tiles.tres`, and drag an image into the **TileSet** panel at the bottom. Don't
+edit `piece_tiles.tres` or `tiles/pieces/`: those are drawn from the skins.
 
 ## The How to play pages
 
@@ -135,9 +235,14 @@ Shown before the first floor and from the **How to play** button.
 |---|---|
 | `stages/` | The stages, and `stage_list.tres` (their order). |
 | `skins/` | One skin per kind of piece. |
+| `art/` | The pictures: one per kind of piece, the floor and decor tile sheets, the title screen and the icon. |
 | `tiles/` | The tile sets for floor, decoration and pieces. |
 | `intro/` | The How to play pages and their boards. |
-| `game/` | The game itself, and the main scene: plays the stages in order. |
+| `menu/` | The main menu (the game's first scene), the dialogs and the menus' look (`theme.tres`). |
+| `game/` | The game: plays the floors of a mode, with restart and pause. `app.gd` (the *App* autoload) plays music and sounds and keeps the settings; `save_data.gd` saves the progress and records; `game_mode.gd` is what a mode file holds. |
+| `modes/` | The game modes: Story, Speedrun, Hardcore. |
+| `story/` | The story: one file of dialogue per floor in `floors/`, the cast's portraits, and the dialogue box. |
+| `audio/` | The music and sound effects. |
 | `arena/` | The rules and the scene every stage is built on (`arena.tscn`). |
 | `entities/` | The code of every piece and the rat's abilities. |
 | `cards/` | The cards that explain pieces and abilities. |
